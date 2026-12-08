@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProgressFlow Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #333;
+      background-color: #f8f9fa;
+    }
+
+    .container {
+      padding: 16px;
+      max-width: 100%;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
+      color: white;
+      padding: 16px;
+      margin: -16px -16px 20px -16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(26, 115, 232, 0.3);
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+      color: #3c4043;
+      font-size: 12px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #5f6368;
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 13px;
+      background-color: white;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .btn-primary {
+      background-color: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #1557b0;
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.3);
+    }
+
+    .btn:disabled {
+      background-color: #f1f3f4;
+      color: #9aa0a6;
+      cursor: not-allowed;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+
+    .alert-success {
+      background-color: #e8f5e8;
+      color: #137333;
+      border: 1px solid #c4e7c4;
+    }
+
+    .alert-error {
+      background-color: #fce8e6;
+      color: #d93025;
+      border: 1px solid #f8bbb6;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #5f6368;
+    }
+
+    .settings-card {
+      background-color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a73e8;
+      margin-bottom: 10px;
+    }
+
+    .config-note {
+      font-size: 11px;
+      color: #3c4043;
+      background-color: #e8f0fe;
+      border: 1px solid #aecbfa;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+
+    .config-row {
+      border-top: 1px solid #f1f3f4;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .config-row .form-group {
+      margin-bottom: 10px;
+    }
+
+    .btn-secondary {
+      background-color: #f1f3f4;
+      color: #3c4043;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e8eaed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    .btn-remove {
+      background-color: #fce8e6;
+      color: #d93025;
+      padding: 6px 12px;
+      min-height: 30px;
+      font-size: 12px;
+    }
+
+    .btn-remove:hover {
+      background-color: #f8d7d3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚙️ ProgressFlow Settings</h1>
+      <p>Configure your class tracker</p>
+    </div>
+
+    <div id="alert-area"></div>
+
+    <div id="loading-state" class="loading">Loading settings...</div>
+
+    <form id="settings-form" style="display: none;">
+      <div class="settings-card">
+        <div class="form-group">
+          <label for="atRiskThreshold">At-Risk Threshold (%)</label>
+          <input type="number" id="atRiskThreshold" min="1" max="100" step="1" required>
+          <div class="hint">Students whose overall average falls below this percentage are flagged as at-risk.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="className">Class Name</label>
+          <input type="text" id="className" maxlength="100">
+        </div>
+
+        <div class="form-group">
+          <label for="schoolYear">School Year</label>
+          <input type="text" id="schoolYear" maxlength="20">
+        </div>
+
+        <div class="form-group">
+          <label for="notificationEmail">Notification Email</label>
+          <input type="email" id="notificationEmail" maxlength="254">
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary" id="save-btn">Save Settings</button>
+      </div>
+    </form>
+
+    <div id="grading-config" style="display: none;">
+      <div class="settings-card">
+        <h2 class="card-title">Grade categories and weights</h2>
+        <div class="config-note" id="categories-note"></div>
+        <div id="category-rows"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="addCategoryRow()">Add category</button>
+          <button type="button" class="btn btn-primary" id="save-categories-btn" onclick="saveCategories()">Save categories</button>
+        </div>
+        <div class="hint">
+          An overall grade is the weighted average of the student's per-category averages, not a flat mean.
+          A category name must match the Category column on the Assignments sheet. Weights have to total 100%;
+          if they do not, they are scaled to 100% and the change is reported above.
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2 class="card-title">Grade scale</h2>
+        <div class="config-note" id="scale-note"></div>
+        <div id="band-rows"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="addBandRow()">Add band</button>
+          <button type="button" class="btn btn-primary" id="save-scale-btn" onclick="saveScale()">Save grade scale</button>
+        </div>
+        <div class="hint">
+          Labels are free text, so any country's system fits. Every band needs a different minimum percentage
+          and the lowest band must start at 0%, so the scale covers 0-100 with no overlaps. The grade point is
+          optional. Use "Recalculate Letter Grades" on the ProgressFlow menu to re-label marks that were
+          graded under a previous scale.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Full settings object as returned by the server; fields not exposed in this
+    // dialog (autoGenerateReports, attendanceTracking) are carried through
+    // unchanged so saving never resets them.
+    let currentSettings = null;
+
+    // Working copies of the two grading rules while the teacher edits them.
+    let categoryRows = [];
+    let bandRows = [];
+
+    function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    function setNote(elementId, message) {
+      document.getElementById(elementId).textContent = message || '';
+    }
+
+    function showAlert(message, type) {
+      const area = document.getElementById('alert-area');
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-' + type;
+      alertDiv.textContent = message;
+      area.appendChild(alertDiv);
+      setTimeout(function() {
+        if (alertDiv.parentNode) alertDiv.parentNode.removeChild(alertDiv);
+      }, 5000);
+    }
+
+    function loadSettings() {
+      google.script.run
+        .withSuccessHandler(function(settings) {
+          currentSettings = settings || {};
+          document.getElementById('atRiskThreshold').value = settings.atRiskThreshold != null ? settings.atRiskThreshold : 70;
+          document.getElementById('className').value = settings.className || '';
+          document.getElementById('schoolYear').value = settings.schoolYear || '';
+          document.getElementById('notificationEmail').value = settings.notificationEmail || '';
+          document.getElementById('loading-state').style.display = 'none';
+          document.getElementById('settings-form').style.display = 'block';
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('loading-state').textContent = '';
+          showAlert('Failed to load settings: ' + error, 'error');
+        })
+        .getSettings();
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const threshold = parseInt(document.getElementById('atRiskThreshold').value, 10);
+      if (isNaN(threshold) || threshold < 1 || threshold > 100) {
+        showAlert('At-risk threshold must be a number between 1 and 100.', 'error');
+        return;
+      }
+
+      const updated = {
+        atRiskThreshold: threshold,
+        className: document.getElementById('className').value.trim(),
+        schoolYear: document.getElementById('schoolYear').value.trim(),
+        notificationEmail: document.getElementById('notificationEmail').value.trim(),
+        autoGenerateReports: currentSettings ? currentSettings.autoGenerateReports : false,
+        attendanceTracking: currentSettings ? currentSettings.attendanceTracking : true
+      };
+
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          btn.textContent = 'Save Settings';
+          if (result && result.success) {
+            currentSettings = updated;
+            showAlert(result.message, 'success');
+          } else {
+            showAlert(result && result.message ? result.message : 'Failed to save settings.', 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          btn.textContent = 'Save Settings';
+          showAlert('Failed to save settings: ' + error, 'error');
+        })
+        .saveSettings(updated);
+    });
+
+    function renderCategoryRows() {
+      document.getElementById('category-rows').innerHTML = categoryRows.map(function(row, index) {
+        return `
+          <div class="config-row">
+            <div class="form-group">
+              <label for="category-name-${index}">Category name</label>
+              <input type="text" id="category-name-${index}" maxlength="60" value="${escapeHtml(row.name)}">
+            </div>
+            <div class="form-group">
+              <label for="category-weight-${index}">Weight (%)</label>
+              <input type="number" id="category-weight-${index}" min="0" max="100" step="0.1" value="${escapeHtml(row.weight)}">
+            </div>
+            <button type="button" class="btn btn-remove" onclick="removeCategoryRow(${index})">Remove this category</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function readCategoryRows() {
+      return categoryRows.map(function(row, index) {
+        return {
+          name: document.getElementById('category-name-' + index).value,
+          weight: document.getElementById('category-weight-' + index).value
+        };
+      });
+    }
+
+    function addCategoryRow() {
+      categoryRows = readCategoryRows();
+      categoryRows.push({ name: '', weight: 0 });
+      renderCategoryRows();
+    }
+
+    function removeCategoryRow(index) {
+      const rows = readCategoryRows();
+      if (rows.length <= 1) {
+        showAlert('Keep at least one category — every recorded mark has to land somewhere.', 'error');
+        return;
+      }
+      rows.splice(index, 1);
+      categoryRows = rows;
+      renderCategoryRows();
+    }
+
+    function saveCategories() {
+      const payload = readCategoryRows();
+      const btn = document.getElementById('save-categories-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          btn.textContent = 'Save categories';
+          if (result && result.success) {
+            categoryRows = result.categories;
+            renderCategoryRows();
+            setNote('categories-note', result.message);
+            showAlert('Grade categories saved.', 'success');
+          } else {
+            showAlert(result && result.message ? result.message : 'Failed to save grade categories.', 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          btn.textContent = 'Save categories';
+          showAlert('Failed to save grade categories: ' + error, 'error');
+        })
+        .saveGradeCategories(payload);
+    }
+
+    function renderBandRows() {
+      document.getElementById('band-rows').innerHTML = bandRows.map(function(row, index) {
+        return `
+          <div class="config-row">
+            <div class="form-group">
+              <label for="band-label-${index}">Band label</label>
+              <input type="text" id="band-label-${index}" maxlength="20" value="${escapeHtml(row.label)}">
+            </div>
+            <div class="form-group">
+              <label for="band-min-${index}">Minimum percentage</label>
+              <input type="number" id="band-min-${index}" min="0" max="100" step="0.1" value="${escapeHtml(row.min)}">
+            </div>
+            <div class="form-group">
+              <label for="band-points-${index}">Grade point (optional)</label>
+              <input type="number" id="band-points-${index}" min="0" step="0.01" value="${escapeHtml(row.points)}">
+            </div>
+            <button type="button" class="btn btn-remove" onclick="removeBandRow(${index})">Remove this band</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function readBandRows() {
+      return bandRows.map(function(row, index) {
+        const points = document.getElementById('band-points-' + index).value;
+        return {
+          label: document.getElementById('band-label-' + index).value,
+          min: document.getElementById('band-min-' + index).value,
+          points: points === '' ? null : points
+        };
+      });
+    }
+
+    function addBandRow() {
+      bandRows = readBandRows();
+      bandRows.push({ label: '', min: 0, points: null });
+      renderBandRows();
+    }
+
+    function removeBandRow(index) {
+      const rows = readBandRows();
+      if (rows.length <= 1) {
+        showAlert('Keep at least one band — the scale has to cover 0-100%.', 'error');
+        return;
+      }
+      rows.splice(index, 1);
+      bandRows = rows;
+      renderBandRows();
+    }
+
+    function saveScale() {
+      const payload = readBandRows();
+      const btn = document.getElementById('save-scale-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          btn.textContent = 'Save grade scale';
+          if (result && result.success) {
+            bandRows = result.bands;
+            renderBandRows();
+            setNote('scale-note', result.message);
+            showAlert('Grade scale saved.', 'success');
+          } else {
+            showAlert(result && result.message ? result.message : 'Failed to save grade scale.', 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          btn.textContent = 'Save grade scale';
+          showAlert('Failed to save grade scale: ' + error, 'error');
+        })
+        .saveGradeScale(payload);
+    }
+
+    function loadGradingConfig() {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          categoryRows = result && result.categories ? result.categories : [];
+          renderCategoryRows();
+          setNote('categories-note', result && result.message ?
+            result.message : 'These weights are applied to every overall grade ProgressFlow calculates.');
+          document.getElementById('grading-config').style.display = 'block';
+        })
+        .withFailureHandler(function(error) {
+          showAlert('Failed to load grade categories: ' + error, 'error');
+        })
+        .getGradeCategories();
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          bandRows = result && result.bands ? result.bands : [];
+          renderBandRows();
+          setNote('scale-note', result && result.message ?
+            result.message : 'This scale is used everywhere ProgressFlow shows a grade label.');
+        })
+        .withFailureHandler(function(error) {
+          showAlert('Failed to load the grade scale: ' + error, 'error');
+        })
+        .getGradeScale();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadSettings();
+      loadGradingConfig();
+    });
+  </script>
+</body>
+</html>

@@ -494,7 +494,7 @@
       
       .tab {
         flex-basis: 33.333%;
-        font-size: 10px;
+        font-size: 11px;
         padding: 6px 2px;
       }
       
@@ -548,6 +548,9 @@
       <div id="at-risk-warning" class="at-risk-banner" style="display: none;">
         <strong>⚠️ Attention:</strong> <span id="at-risk-count">0</span> student(s) are at risk and may need intervention.
       </div>
+
+      <div id="grading-basis" class="alert alert-info"></div>
+      <div id="grading-gap" class="alert alert-warning" style="display: none;"></div>
 
       <div class="btn-group">
         <button class="btn btn-primary" onclick="refreshOverview()">Refresh Data</button>
@@ -663,7 +666,6 @@
 
       <div class="btn-group">
         <button class="btn btn-primary" onclick="showAddAssignmentForm()">Add Assignment</button>
-        <button class="btn btn-secondary" onclick="editSelectedAssignment()" id="edit-assignment-btn" disabled>Edit</button>
       </div>
 
       <!-- Add Assignment Form -->
@@ -694,15 +696,8 @@
               <label for="category">Category</label>
               <select id="category" name="category">
                 <option value="">Select Category</option>
-                <option value="Quiz">Quiz</option>
-                <option value="Test">Test</option>
-                <option value="Homework">Homework</option>
-                <option value="Project">Project</option>
-                <option value="Participation">Participation</option>
-                <option value="Lab">Lab</option>
-                <option value="Essay">Essay</option>
-                <option value="Other">Other</option>
               </select>
+              <div class="list-item-details" id="category-hint">Categories and their weights are defined in ProgressFlow Settings.</div>
             </div>
           </div>
 
@@ -859,6 +854,15 @@
         <button class="btn btn-success" onclick="generateIndividualReport()" style="margin-top: 8px; width: 100%;">Generate Report</button>
       </div>
 
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="loadWeightedSummary()">Weighted Grade Summary</button>
+      </div>
+
+      <div class="grade-summary" id="weighted-summary">
+        <h4>Weighted Grade Summary</h4>
+        <p>Shows every student's weighted overall grade, the categories it was built from, and anything the calculation had to leave out.</p>
+      </div>
+
       <div class="grade-summary" id="grade-distribution">
         <h4>Grade Distribution</h4>
         <div class="loading">Loading grade distribution...</div>
@@ -870,6 +874,10 @@
       <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); max-height: 80vh; overflow-y: auto;">
         <h3 id="progress-student-name">Student Progress</h3>
         
+        <div class="grade-summary" id="student-weighted">
+          <div class="loading">Loading weighted grade...</div>
+        </div>
+
         <div class="grade-summary" id="student-grades">
           <div class="loading">Loading grades...</div>
         </div>
@@ -893,6 +901,8 @@
     let currentStudents = [];
     let currentAssignments = [];
     let currentSelectedStudentId = null;
+
+    function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
@@ -944,10 +954,39 @@
       } else {
         document.getElementById('at-risk-warning').style.display = 'none';
       }
-      
+
+      describeGradingBasis(stats);
+
       google.script.run
         .withSuccessHandler(displayGradeDistribution)
         .getGradeDistribution();
+    }
+
+    // Says out loud how overall grades were arrived at, and how many students the
+    // weighting could not produce a number for, rather than leaving a bare figure.
+    function describeGradingBasis(stats) {
+      const basis = document.getElementById('grading-basis');
+      const gap = document.getElementById('grading-gap');
+
+      const scaleText = stats.usingDefaultScale ?
+        `the built-in ${stats.gradeBands}-band grade scale` :
+        `your ${stats.gradeBands}-band grade scale`;
+
+      if (stats.usingDefaultCategories) {
+        basis.textContent = 'Overall grades are a straight points average — no weighted categories are set up yet — ' +
+          'and labels come from ' + scaleText + '. Both are editable in ProgressFlow Settings.';
+      } else {
+        basis.textContent = `Overall grades are the weighted average of ${stats.weightedCategories} category average(s), ` +
+          'with labels from ' + scaleText + '.';
+      }
+
+      if (stats.studentsWithoutWeightedMarks > 0) {
+        gap.style.display = 'block';
+        gap.textContent = `${stats.studentsWithoutWeightedMarks} student(s) have marks only in categories weighted 0%, ` +
+          'so no overall grade is calculated for them and they are not counted as at-risk.';
+      } else {
+        gap.style.display = 'none';
+      }
     }
 
     function displayGradeDistribution(result) {
@@ -970,8 +1009,8 @@
         const percentage = (count / Object.values(distribution).reduce((a, b) => a + b, 0)) * 100;
         chartHtml += `
           <div class="grade-row">
-            <span>${grade}</span>
-            <span>${count} students (${percentage.toFixed(1)}%)</span>
+            <span>${escapeHtml(grade)}</span>
+            <span>${escapeHtml(count)} students (${percentage.toFixed(1)}%)</span>
           </div>
         `;
       });
@@ -1022,9 +1061,9 @@
         
         return `
           <div class="list-item" onclick="selectStudent(${index})">
-            <div class="list-item-title">${firstName} ${lastName}</div>
+            <div class="list-item-title">${escapeHtml(firstName)} ${escapeHtml(lastName)}</div>
             <div class="list-item-details">
-              ID: ${studentId} • ${gradeLevel}${classSection ? ' • ' + classSection : ''} • ${status}
+              ID: ${escapeHtml(studentId)} • ${escapeHtml(gradeLevel)}${classSection ? ' • ' + escapeHtml(classSection) : ''} • ${escapeHtml(status)}
             </div>
           </div>
         `;
@@ -1043,11 +1082,41 @@
 
     function loadAssignments() {
       document.getElementById('assignment-list').innerHTML = '<div class="loading">Loading assignments...</div>';
-      
+
       google.script.run
         .withSuccessHandler(displayAssignments)
         .withFailureHandler(handleError)
         .getAllAssignments();
+
+      loadCategoryOptions();
+    }
+
+    // The Category picker offers exactly the weighted categories that are
+    // configured, so an assignment cannot be tagged with a category that carries
+    // no weight without the teacher noticing.
+    function loadCategoryOptions() {
+      const select = document.getElementById('category');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          select.innerHTML = '<option value="">Select Category</option>';
+
+          if (!result || !result.categories) {
+            return;
+          }
+
+          result.categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.name;
+            option.textContent = category.name + ' (' + category.weight + '%)';
+            select.appendChild(option);
+          });
+
+          document.getElementById('category-hint').textContent = result.message ||
+            'Categories and their weights are defined in ProgressFlow Settings.';
+        })
+        .withFailureHandler(handleError)
+        .getGradeCategories();
     }
 
     function displayAssignments(result) {
@@ -1084,9 +1153,9 @@
         
         return `
           <div class="list-item" onclick="selectAssignment(${index})">
-            <div class="list-item-title">${name}</div>
+            <div class="list-item-title">${escapeHtml(name)}</div>
             <div class="list-item-details">
-              ${subject}${category ? ' • ' + category : ''} • ${totalPoints} points${dueDate ? ' • Due: ' + dueDate : ''}
+              ${escapeHtml(subject)}${category ? ' • ' + escapeHtml(category) : ''} • ${escapeHtml(totalPoints)} points${dueDate ? ' • Due: ' + escapeHtml(dueDate) : ''}
             </div>
           </div>
         `;
@@ -1098,8 +1167,6 @@
       
       document.querySelectorAll('#assignment-list .list-item').forEach(item => item.classList.remove('selected'));
       document.querySelectorAll('#assignment-list .list-item')[index]?.classList.add('selected');
-      
-      document.getElementById('edit-assignment-btn').disabled = false;
     }
 
     function showAddStudentForm() {
@@ -1289,9 +1356,17 @@
     }
 
     function loadStudentProgress(studentId) {
+      document.getElementById('student-weighted').innerHTML = '<div class="loading">Loading weighted grade...</div>';
       document.getElementById('student-grades').innerHTML = '<div class="loading">Loading grades...</div>';
       document.getElementById('student-attendance').innerHTML = '<h4>Attendance Summary</h4><div class="loading">Loading attendance...</div>';
-      
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          displayWeightedBreakdown(result);
+        })
+        .withFailureHandler(handleError)
+        .getStudentGradeBreakdown(studentId);
+
       google.script.run
         .withSuccessHandler(function(result) {
           displayStudentGrades(result);
@@ -1305,60 +1380,106 @@
         .getStudentAttendance(studentId);
     }
 
-    function displayStudentGrades(result) {
-      const gradesDiv = document.getElementById('student-grades');
-      
-      if (!result.success || result.grades.length === 0) {
-        gradesDiv.innerHTML = '<p>No grades recorded yet.</p>';
+    function formatPercent(value) {
+      const number = typeof value === 'number' ? value : parseFloat(value);
+      return isNaN(number) ? 'Not recorded' : number.toFixed(1) + '%';
+    }
+
+    // Weighted overall grade, per-category averages, and every note the server
+    // attached about categories it had to exclude or could not count.
+    function displayWeightedBreakdown(result) {
+      const container = document.getElementById('student-weighted');
+
+      if (!result || !result.success) {
+        container.innerHTML = '<h4>Weighted Grade</h4><p>Unable to calculate the weighted grade.</p>';
         return;
       }
-      
-      let totalPoints = 0;
-      let earnedPoints = 0;
-      
-      let gradesHtml = '<h4>Grade Summary</h4>';
-      
-      result.grades.forEach(grade => {
-        const assignmentId = grade[2];
-        const assignment = result.assignments[assignmentId] || { name: 'Unknown Assignment', subject: 'Unknown' };
-        
-        const score = grade[3];
-        const total = grade[4];
-        const percentage = grade[5];
-        const letterGrade = grade[6];
-        
-        totalPoints += total;
-        earnedPoints += score;
-        
-        gradesHtml += `
+
+      let html = '<h4>Weighted Grade</h4>';
+
+      if (result.percentage === null) {
+        html += '<p>No overall grade could be calculated from the marks recorded so far.</p>';
+      } else {
+        const pointText = result.gradePoint === null ? '' : ' • ' + result.gradePoint + ' grade point(s)';
+        html += `
           <div class="grade-row">
             <div class="grade-info">
-              <div class="grade-name">${assignment.name}</div>
-              <div class="grade-subject">${assignment.subject}</div>
+              <div class="grade-name">Overall (weighted)</div>
+              <div class="grade-subject">${escapeHtml(result.markCount)} mark(s) counted${escapeHtml(pointText)}</div>
             </div>
             <div class="grade-score">
-              <div class="grade-percentage">${percentage.toFixed(1)}%</div>
-              <div class="grade-letter">${letterGrade} (${score}/${total})</div>
+              <div class="grade-percentage">${escapeHtml(formatPercent(result.percentage))}</div>
+              <div class="grade-letter">${escapeHtml(result.label)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      (result.categories || []).forEach(category => {
+        const shareText = category.counted ?
+          ' • counts as ' + category.effectiveWeight + '% of this grade' :
+          ' • not counted';
+        const averageText = category.average === null ? 'No marks yet' : formatPercent(category.average);
+
+        html += `
+          <div class="grade-row">
+            <div class="grade-info">
+              <div class="grade-name">${escapeHtml(category.name)}</div>
+              <div class="grade-subject">Weight ${escapeHtml(category.weight)}%${escapeHtml(shareText)}</div>
+            </div>
+            <div class="grade-score">
+              <div class="grade-percentage">${escapeHtml(averageText)}</div>
+              <div class="grade-letter">${escapeHtml(category.markCount)} mark(s)</div>
             </div>
           </div>
         `;
       });
-      
-      const overallPercentage = totalPoints > 0 ? (earnedPoints / totalPoints) * 100 : 0;
-      const overallGrade = getLetterGrade(overallPercentage);
-      
-      gradesHtml += `
-        <div class="grade-row">
-          <div class="grade-info">
-            <div class="grade-name">Overall Grade</div>
+
+      (result.notes || []).forEach(note => {
+        html += `<div class="alert alert-warning">${escapeHtml(note)}</div>`;
+      });
+
+      if (result.configMessage) {
+        html += `<div class="alert alert-info">${escapeHtml(result.configMessage)}</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function displayStudentGrades(result) {
+      const gradesDiv = document.getElementById('student-grades');
+
+      if (!result.success || result.grades.length === 0) {
+        gradesDiv.innerHTML = '<p>No grades recorded yet.</p>';
+        return;
+      }
+
+      let gradesHtml = '<h4>Recorded Marks</h4>';
+
+      result.grades.forEach(grade => {
+        const assignmentId = grade[2];
+        const assignment = result.assignments[assignmentId] || { name: 'Unknown Assignment', subject: 'Unknown', category: '' };
+
+        const score = grade[3];
+        const total = grade[4];
+        const percentage = grade[5];
+        const letterGrade = grade[6];
+        const category = assignment.category || 'Uncategorised';
+
+        gradesHtml += `
+          <div class="grade-row">
+            <div class="grade-info">
+              <div class="grade-name">${escapeHtml(assignment.name)}</div>
+              <div class="grade-subject">${escapeHtml(assignment.subject)} • ${escapeHtml(category)}</div>
+            </div>
+            <div class="grade-score">
+              <div class="grade-percentage">${escapeHtml(formatPercent(percentage))}</div>
+              <div class="grade-letter">${escapeHtml(letterGrade)} (${escapeHtml(score)}/${escapeHtml(total)})</div>
+            </div>
           </div>
-          <div class="grade-score">
-            <div class="grade-percentage">${overallPercentage.toFixed(1)}%</div>
-            <div class="grade-letter">${overallGrade}</div>
-          </div>
-        </div>
-      `;
-      
+        `;
+      });
+
       gradesDiv.innerHTML = gradesHtml;
     }
 
@@ -1416,7 +1537,7 @@
           if (result.success && Object.keys(result.distribution).length > 0) {
             let html = '<h4>Grade Distribution</h4>';
             Object.entries(result.distribution).forEach(([grade, count]) => {
-              html += `<div class="attendance-row"><span>${grade}:</span><span>${count} students</span></div>`;
+              html += `<div class="attendance-row"><span>${escapeHtml(grade)}:</span><span>${escapeHtml(count)} students</span></div>`;
             });
             distributionDiv.innerHTML = html;
           } else {
@@ -1531,20 +1652,64 @@
         .exportProgressData();
     }
 
-    function getLetterGrade(percentage) {
-      if (percentage >= 97) return 'A+';
-      if (percentage >= 93) return 'A';
-      if (percentage >= 90) return 'A-';
-      if (percentage >= 87) return 'B+';
-      if (percentage >= 83) return 'B';
-      if (percentage >= 80) return 'B-';
-      if (percentage >= 77) return 'C+';
-      if (percentage >= 73) return 'C';
-      if (percentage >= 70) return 'C-';
-      if (percentage >= 67) return 'D+';
-      if (percentage >= 63) return 'D';
-      if (percentage >= 60) return 'D-';
-      return 'F';
+    function loadWeightedSummary() {
+      const container = document.getElementById('weighted-summary');
+      container.innerHTML = '<h4>Weighted Grade Summary</h4><div class="loading">Calculating weighted grades...</div>';
+
+      google.script.run
+        .withSuccessHandler(displayWeightedSummary)
+        .withFailureHandler(handleError)
+        .getWeightedGradeSummary();
+    }
+
+    function displayWeightedSummary(result) {
+      const container = document.getElementById('weighted-summary');
+
+      if (!result || !result.success) {
+        container.innerHTML = '<h4>Weighted Grade Summary</h4><p>Unable to calculate weighted grades.</p>';
+        return;
+      }
+
+      let html = '<h4>Weighted Grade Summary</h4>';
+
+      const weightText = (result.categories || [])
+        .map(category => category.name + ' ' + category.weight + '%')
+        .join(', ');
+      html += `<div class="alert alert-info">${escapeHtml(weightText)}</div>`;
+
+      if (result.usingDefaultCategories && result.categoriesMessage) {
+        html += `<div class="alert alert-warning">${escapeHtml(result.categoriesMessage)}</div>`;
+      }
+      if (result.usingDefaultScale && result.scaleMessage) {
+        html += `<div class="alert alert-warning">${escapeHtml(result.scaleMessage)}</div>`;
+      }
+
+      if (!result.students || result.students.length === 0) {
+        html += '<p>No students on the roster yet.</p>';
+        container.innerHTML = html;
+        return;
+      }
+
+      result.students.forEach(student => {
+        const detail = student.percentage === null ?
+          'No overall grade — ' + (student.notes.length ? student.notes[0] : 'no usable marks recorded') :
+          student.markCount + ' mark(s) counted' + (student.renormalised ? ' • weights renormalised' : '');
+
+        html += `
+          <div class="grade-row">
+            <div class="grade-info">
+              <div class="grade-name">${escapeHtml(student.name)}</div>
+              <div class="grade-subject">${escapeHtml(detail)}</div>
+            </div>
+            <div class="grade-score">
+              <div class="grade-percentage">${escapeHtml(student.percentage === null ? '—' : formatPercent(student.percentage))}</div>
+              <div class="grade-letter">${escapeHtml(student.label)}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
     }
 
     function showAlert(message, type) {
@@ -1605,9 +1770,9 @@
         
         return `
           <div class="list-item" onclick="selectStudent(${originalIndex})">
-            <div class="list-item-title">${firstName} ${lastName}</div>
+            <div class="list-item-title">${escapeHtml(firstName)} ${escapeHtml(lastName)}</div>
             <div class="list-item-details">
-              ID: ${studentId} • ${gradeLevel}${classSection ? ' • ' + classSection : ''} • ${status}
+              ID: ${escapeHtml(studentId)} • ${escapeHtml(gradeLevel)}${classSection ? ' • ' + escapeHtml(classSection) : ''} • ${escapeHtml(status)}
             </div>
           </div>
         `;
