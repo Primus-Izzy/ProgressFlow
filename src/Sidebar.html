@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProgressFlow - Student Progress Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #333;
+      background-color: #f8f9fa;
+    }
+
+    .container {
+      padding: 16px;
+      max-width: 100%;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
+      color: white;
+      padding: 16px;
+      margin: -16px -16px 20px -16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(26, 115, 232, 0.3);
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .tabs {
+      display: flex;
+      background-color: #e8f0fe;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      padding: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px 4px;
+      text-align: center;
+      background: none;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      color: #5f6368;
+      transition: all 0.2s ease;
+      min-width: 60px;
+    }
+
+    .tab.active {
+      background-color: #1a73e8;
+      color: white;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab:hover:not(.active) {
+      background-color: #f1f3f4;
+      color: #1a73e8;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+      color: #3c4043;
+      font-size: 12px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 13px;
+      background-color: white;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      min-height: 36px;
+    }
+
+    .btn-primary {
+      background-color: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #1557b0;
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: #f1f3f4;
+      color: #3c4043;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e8eaed;
+    }
+
+    .btn-success {
+      background-color: #34a853;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #2d9441;
+    }
+
+    .btn-warning {
+      background-color: #fbbc04;
+      color: #3c4043;
+    }
+
+    .btn-warning:hover {
+      background-color: #f9ab00;
+    }
+
+    .btn-danger {
+      background-color: #ea4335;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #d33b2c;
+    }
+
+    .btn:disabled {
+      background-color: #f1f3f4;
+      color: #9aa0a6;
+      cursor: not-allowed;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background-color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a73e8;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #5f6368;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .student-list,
+    .assignment-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      background-color: white;
+      margin-bottom: 16px;
+    }
+
+    .list-item {
+      padding: 12px;
+      border-bottom: 1px solid #f1f3f4;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item:hover {
+      background-color: #f8f9fa;
+    }
+
+    .list-item.selected {
+      background-color: #e8f0fe;
+      border-left: 4px solid #1a73e8;
+    }
+
+    .list-item-title {
+      font-weight: 500;
+      color: #1a73e8;
+      margin-bottom: 2px;
+    }
+
+    .list-item-details {
+      font-size: 11px;
+      color: #5f6368;
+    }
+
+    .grade-entry {
+      background-color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .grade-entry h4 {
+      margin-bottom: 12px;
+      color: #1a73e8;
+    }
+
+    .progress-chart {
+      background-color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+      min-height: 200px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #5f6368;
+    }
+
+    .loading::after {
+      content: "";
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #1a73e8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+
+    .alert-success {
+      background-color: #e8f5e8;
+      color: #137333;
+      border: 1px solid #c4e7c4;
+    }
+
+    .alert-error {
+      background-color: #fce8e6;
+      color: #d93025;
+      border: 1px solid #f8bbb6;
+    }
+
+    .alert-info {
+      background-color: #e8f0fe;
+      color: #1a73e8;
+      border: 1px solid #aecbfa;
+    }
+
+    .alert-warning {
+      background-color: #fef7e0;
+      color: #f57c00;
+      border: 1px solid #fbdaaa;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #5f6368;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state-subtext {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-box input {
+      padding-left: 36px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #5f6368;
+      font-size: 16px;
+    }
+
+    .grade-summary {
+      background-color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .grade-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f3f4;
+    }
+
+    .grade-row:last-child {
+      border-bottom: none;
+      font-weight: 600;
+      background-color: #f8f9fa;
+      margin: 8px -16px -16px -16px;
+      padding: 12px 16px;
+    }
+
+    .grade-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grade-name {
+      font-weight: 500;
+      color: #3c4043;
+    }
+
+    .grade-subject {
+      font-size: 11px;
+      color: #5f6368;
+    }
+
+    .grade-score {
+      text-align: right;
+    }
+
+    .grade-percentage {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .grade-letter {
+      font-size: 11px;
+      color: #5f6368;
+    }
+
+    .at-risk-banner {
+      background-color: #fce8e6;
+      color: #d93025;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      border-left: 4px solid #ea4335;
+    }
+
+    .attendance-summary {
+      background-color: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .attendance-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    @media (max-width: 360px) {
+      .tabs {
+        flex-wrap: wrap;
+      }
+      
+      .tab {
+        flex-basis: 33.333%;
+        font-size: 10px;
+        padding: 6px 2px;
+      }
+      
+      .form-row {
+        flex-direction: column;
+      }
+      
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📊 ProgressFlow</h1>
+      <p>Student Progress Tracking System</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('overview')">Overview</button>
+      <button class="tab" onclick="switchTab('students')">Students</button>
+      <button class="tab" onclick="switchTab('assignments')">Assignments</button>
+      <button class="tab" onclick="switchTab('grades')">Grades</button>
+      <button class="tab" onclick="switchTab('attendance')">Attendance</button>
+      <button class="tab" onclick="switchTab('reports')">Reports</button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div id="overview-tab" class="tab-content active">
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-number" id="total-students">0</div>
+          <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="total-assignments">0</div>
+          <div class="stat-label">Assignments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="average-grade">0%</div>
+          <div class="stat-label">Class Average</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="attendance-rate">0%</div>
+          <div class="stat-label">Attendance Rate</div>
+        </div>
+      </div>
+
+      <div id="at-risk-warning" class="at-risk-banner" style="display: none;">
+        <strong>⚠️ Attention:</strong> <span id="at-risk-count">0</span> student(s) are at risk and may need intervention.
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="refreshOverview()">Refresh Data</button>
+        <button class="btn btn-warning" onclick="flagAtRiskStudents()">Flag At-Risk</button>
+      </div>
+
+      <div class="progress-chart" id="overview-chart">
+        <div class="loading">Loading class overview...</div>
+      </div>
+    </div>
+
+    <!-- Students Tab -->
+    <div id="students-tab" class="tab-content">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="student-search" placeholder="Search students...">
+      </div>
+
+      <div class="student-list" id="student-list">
+        <div class="loading">Loading students...</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showAddStudentForm()">Add Student</button>
+        <button class="btn btn-secondary" onclick="viewSelectedStudent()" id="view-student-btn" disabled>View Progress</button>
+      </div>
+
+      <!-- Add Student Form -->
+      <div id="add-student-form" style="display: none;">
+        <h4>Add New Student</h4>
+        <form id="student-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name *</label>
+              <input type="text" id="firstName" name="firstName" required>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Last Name *</label>
+              <input type="text" id="lastName" name="lastName" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gradeLevel">Grade Level</label>
+              <select id="gradeLevel" name="gradeLevel">
+                <option value="">Select Grade Level</option>
+                <option value="K">Kindergarten</option>
+                <option value="1">1st Grade</option>
+                <option value="2">2nd Grade</option>
+                <option value="3">3rd Grade</option>
+                <option value="4">4th Grade</option>
+                <option value="5">5th Grade</option>
+                <option value="6">6th Grade</option>
+                <option value="7">7th Grade</option>
+                <option value="8">8th Grade</option>
+                <option value="9">9th Grade</option>
+                <option value="10">10th Grade</option>
+                <option value="11">11th Grade</option>
+                <option value="12">12th Grade</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="classSection">Class/Section</label>
+              <input type="text" id="classSection" name="classSection">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="parentEmail">Parent Email</label>
+            <input type="email" id="parentEmail" name="parentEmail">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" name="phone">
+            </div>
+            <div class="form-group">
+              <label for="enrollmentDate">Enrollment Date</label>
+              <input type="date" id="enrollmentDate" name="enrollmentDate">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="specialNeeds">Special Needs/Accommodations</label>
+            <textarea id="specialNeeds" name="specialNeeds" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="2"></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Add Student</button>
+            <button type="button" class="btn btn-secondary" onclick="hideAddStudentForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Assignments Tab -->
+    <div id="assignments-tab" class="tab-content">
+      <div class="assignment-list" id="assignment-list">
+        <div class="loading">Loading assignments...</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showAddAssignmentForm()">Add Assignment</button>
+        <button class="btn btn-secondary" onclick="editSelectedAssignment()" id="edit-assignment-btn" disabled>Edit</button>
+      </div>
+
+      <!-- Add Assignment Form -->
+      <div id="add-assignment-form" style="display: none;">
+        <h4>Add New Assignment</h4>
+        <form id="assignment-form">
+          <div class="form-group">
+            <label for="assignmentName">Assignment Name *</label>
+            <input type="text" id="assignmentName" name="assignmentName" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="subject">Subject</label>
+              <select id="subject" name="subject">
+                <option value="">Select Subject</option>
+                <option value="Math">Math</option>
+                <option value="English">English</option>
+                <option value="Science">Science</option>
+                <option value="Social Studies">Social Studies</option>
+                <option value="Art">Art</option>
+                <option value="Music">Music</option>
+                <option value="PE">Physical Education</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="">Select Category</option>
+                <option value="Quiz">Quiz</option>
+                <option value="Test">Test</option>
+                <option value="Homework">Homework</option>
+                <option value="Project">Project</option>
+                <option value="Participation">Participation</option>
+                <option value="Lab">Lab</option>
+                <option value="Essay">Essay</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="totalPoints">Total Points *</label>
+              <input type="number" id="totalPoints" name="totalPoints" required min="1" value="100">
+            </div>
+            <div class="form-group">
+              <label for="dueDate">Due Date</label>
+              <input type="date" id="dueDate" name="dueDate">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="weightage">Weightage (1.0 = normal weight)</label>
+            <input type="number" id="weightage" name="weightage" step="0.1" min="0.1" value="1.0">
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Add Assignment</button>
+            <button type="button" class="btn btn-secondary" onclick="hideAddAssignmentForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Grades Tab -->
+    <div id="grades-tab" class="tab-content">
+      <div class="grade-entry">
+        <h4>Record Grade</h4>
+        <form id="grade-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="grade-student">Student *</label>
+              <select id="grade-student" name="studentId" required>
+                <option value="">Select Student</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="grade-assignment">Assignment *</label>
+              <select id="grade-assignment" name="assignmentId" required>
+                <option value="">Select Assignment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="score">Score *</label>
+              <input type="number" id="score" name="score" required min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="total-points">Total Points *</label>
+              <input type="number" id="total-points" name="totalPoints" required min="1" step="0.1" value="100">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="submission-date">Submission Date</label>
+              <input type="date" id="submission-date" name="submissionDate">
+            </div>
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="late-submission" name="late">
+                Late Submission
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="grade-comments">Comments</label>
+            <textarea id="grade-comments" name="comments" rows="2"></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Record Grade</button>
+            <button type="button" class="btn btn-secondary" onclick="clearGradeForm()">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Attendance Tab -->
+    <div id="attendance-tab" class="tab-content">
+      <div class="grade-entry">
+        <h4>Record Attendance</h4>
+        <form id="attendance-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="attendance-student">Student *</label>
+              <select id="attendance-student" name="studentId" required>
+                <option value="">Select Student</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="attendance-date">Date *</label>
+              <input type="date" id="attendance-date" name="date" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="attendance-status">Status *</label>
+              <select id="attendance-status" name="status" required>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Tardy">Tardy</option>
+                <option value="Excused">Excused Absence</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tardiness">Tardiness (minutes)</label>
+              <input type="number" id="tardiness" name="tardiness" min="0">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="excuse">Excuse/Reason</label>
+            <input type="text" id="excuse" name="excuse">
+          </div>
+
+          <div class="form-group">
+            <label for="attendance-notes">Notes</label>
+            <textarea id="attendance-notes" name="notes" rows="2"></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Record Attendance</button>
+            <button type="button" class="btn btn-secondary" onclick="clearAttendanceForm()">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Reports Tab -->
+    <div id="reports-tab" class="tab-content">
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="generateAllReports()">Generate All Reports</button>
+        <button class="btn btn-secondary" onclick="exportData()">Export Data</button>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label for="report-student">Generate Individual Report</label>
+        <select id="report-student">
+          <option value="">Select Student</option>
+        </select>
+        <button class="btn btn-success" onclick="generateIndividualReport()" style="margin-top: 8px; width: 100%;">Generate Report</button>
+      </div>
+
+      <div class="grade-summary" id="grade-distribution">
+        <h4>Grade Distribution</h4>
+        <div class="loading">Loading grade distribution...</div>
+      </div>
+    </div>
+
+    <!-- Student Progress Modal -->
+    <div id="student-progress-modal" style="display: none;">
+      <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); max-height: 80vh; overflow-y: auto;">
+        <h3 id="progress-student-name">Student Progress</h3>
+        
+        <div class="grade-summary" id="student-grades">
+          <div class="loading">Loading grades...</div>
+        </div>
+
+        <div class="attendance-summary" id="student-attendance">
+          <h4>Attendance Summary</h4>
+          <div class="loading">Loading attendance...</div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="generateIndividualProgressReport()">Generate Report</button>
+          <button class="btn btn-secondary" onclick="closeProgressModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedStudentIndex = -1;
+    let selectedAssignmentIndex = -1;
+    let currentStudents = [];
+    let currentAssignments = [];
+    let currentSelectedStudentId = null;
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+      document.getElementById(`${tabName}-tab`).classList.add('active');
+      
+      if (tabName === 'overview') {
+        loadOverview();
+      } else if (tabName === 'students') {
+        loadStudents();
+      } else if (tabName === 'assignments') {
+        loadAssignments();
+      } else if (tabName === 'grades') {
+        loadGradeFormData();
+      } else if (tabName === 'attendance') {
+        loadAttendanceFormData();
+      } else if (tabName === 'reports') {
+        loadReportsData();
+      }
+    }
+
+    function loadOverview() {
+      document.getElementById('overview-chart').innerHTML = '<div class="loading">Loading class overview...</div>';
+      
+      google.script.run
+        .withSuccessHandler(displayOverview)
+        .withFailureHandler(handleError)
+        .getClassStatistics();
+    }
+
+    function displayOverview(result) {
+      if (!result.success) {
+        handleError(result.message);
+        return;
+      }
+
+      const stats = result.stats;
+      
+      document.getElementById('total-students').textContent = stats.totalStudents;
+      document.getElementById('total-assignments').textContent = stats.totalAssignments;
+      document.getElementById('average-grade').textContent = stats.averageGrade + '%';
+      document.getElementById('attendance-rate').textContent = stats.attendanceRate + '%';
+      
+      if (stats.atRiskStudents > 0) {
+        document.getElementById('at-risk-warning').style.display = 'block';
+        document.getElementById('at-risk-count').textContent = stats.atRiskStudents;
+      } else {
+        document.getElementById('at-risk-warning').style.display = 'none';
+      }
+      
+      google.script.run
+        .withSuccessHandler(displayGradeDistribution)
+        .getGradeDistribution();
+    }
+
+    function displayGradeDistribution(result) {
+      const chartDiv = document.getElementById('overview-chart');
+      
+      if (!result.success) {
+        chartDiv.innerHTML = '<p>Unable to load grade distribution.</p>';
+        return;
+      }
+      
+      const distribution = result.distribution;
+      
+      if (Object.keys(distribution).length === 0) {
+        chartDiv.innerHTML = '<p>No grade data available yet.</p>';
+        return;
+      }
+      
+      let chartHtml = '<h4>Grade Distribution</h4>';
+      Object.entries(distribution).forEach(([grade, count]) => {
+        const percentage = (count / Object.values(distribution).reduce((a, b) => a + b, 0)) * 100;
+        chartHtml += `
+          <div class="grade-row">
+            <span>${grade}</span>
+            <span>${count} students (${percentage.toFixed(1)}%)</span>
+          </div>
+        `;
+      });
+      
+      chartDiv.innerHTML = chartHtml;
+    }
+
+    function loadStudents() {
+      document.getElementById('student-list').innerHTML = '<div class="loading">Loading students...</div>';
+      
+      google.script.run
+        .withSuccessHandler(displayStudents)
+        .withFailureHandler(handleError)
+        .getAllStudents();
+    }
+
+    function displayStudents(result) {
+      if (!result.success) {
+        handleError(result.message);
+        return;
+      }
+
+      currentStudents = result.data;
+      renderStudentList();
+    }
+
+    function renderStudentList() {
+      const listContainer = document.getElementById('student-list');
+      
+      if (currentStudents.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">👨‍🎓</div>
+            <div class="empty-state-text">No students found</div>
+            <div class="empty-state-subtext">Add your first student to get started</div>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = currentStudents.map((student, index) => {
+        const studentId = student[0];
+        const firstName = student[1] || '';
+        const lastName = student[2] || '';
+        const gradeLevel = student[4] || '';
+        const classSection = student[5] || '';
+        const status = student[13] || 'Active';
+        
+        return `
+          <div class="list-item" onclick="selectStudent(${index})">
+            <div class="list-item-title">${firstName} ${lastName}</div>
+            <div class="list-item-details">
+              ID: ${studentId} • ${gradeLevel}${classSection ? ' • ' + classSection : ''} • ${status}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectStudent(index) {
+      selectedStudentIndex = index;
+      currentSelectedStudentId = currentStudents[index][0];
+      
+      document.querySelectorAll('.list-item').forEach(item => item.classList.remove('selected'));
+      document.querySelectorAll('.list-item')[index]?.classList.add('selected');
+      
+      document.getElementById('view-student-btn').disabled = false;
+    }
+
+    function loadAssignments() {
+      document.getElementById('assignment-list').innerHTML = '<div class="loading">Loading assignments...</div>';
+      
+      google.script.run
+        .withSuccessHandler(displayAssignments)
+        .withFailureHandler(handleError)
+        .getAllAssignments();
+    }
+
+    function displayAssignments(result) {
+      if (!result.success) {
+        handleError(result.message);
+        return;
+      }
+
+      currentAssignments = result.data;
+      renderAssignmentList();
+    }
+
+    function renderAssignmentList() {
+      const listContainer = document.getElementById('assignment-list');
+      
+      if (currentAssignments.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📝</div>
+            <div class="empty-state-text">No assignments found</div>
+            <div class="empty-state-subtext">Create your first assignment</div>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = currentAssignments.map((assignment, index) => {
+        const assignmentId = assignment[0];
+        const name = assignment[1] || '';
+        const subject = assignment[2] || '';
+        const category = assignment[3] || '';
+        const totalPoints = assignment[4] || '';
+        const dueDate = assignment[5] || '';
+        
+        return `
+          <div class="list-item" onclick="selectAssignment(${index})">
+            <div class="list-item-title">${name}</div>
+            <div class="list-item-details">
+              ${subject}${category ? ' • ' + category : ''} • ${totalPoints} points${dueDate ? ' • Due: ' + dueDate : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAssignment(index) {
+      selectedAssignmentIndex = index;
+      
+      document.querySelectorAll('#assignment-list .list-item').forEach(item => item.classList.remove('selected'));
+      document.querySelectorAll('#assignment-list .list-item')[index]?.classList.add('selected');
+      
+      document.getElementById('edit-assignment-btn').disabled = false;
+    }
+
+    function showAddStudentForm() {
+      document.getElementById('add-student-form').style.display = 'block';
+      document.getElementById('student-form').reset();
+      document.getElementById('enrollmentDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    function hideAddStudentForm() {
+      document.getElementById('add-student-form').style.display = 'none';
+      document.getElementById('student-form').reset();
+    }
+
+    function showAddAssignmentForm() {
+      document.getElementById('add-assignment-form').style.display = 'block';
+      document.getElementById('assignment-form').reset();
+    }
+
+    function hideAddAssignmentForm() {
+      document.getElementById('add-assignment-form').style.display = 'none';
+      document.getElementById('assignment-form').reset();
+    }
+
+    document.getElementById('student-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const studentData = Object.fromEntries(formData.entries());
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'success');
+            hideAddStudentForm();
+            loadStudents();
+          } else {
+            showAlert(result.message, 'error');
+          }
+        })
+        .withFailureHandler(handleError)
+        .addStudent(studentData);
+    });
+
+    document.getElementById('assignment-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const assignmentData = Object.fromEntries(formData.entries());
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'success');
+            hideAddAssignmentForm();
+            loadAssignments();
+          } else {
+            showAlert(result.message, 'error');
+          }
+        })
+        .withFailureHandler(handleError)
+        .addAssignment(assignmentData);
+    });
+
+    function loadGradeFormData() {
+      const studentSelect = document.getElementById('grade-student');
+      const assignmentSelect = document.getElementById('grade-assignment');
+      
+      studentSelect.innerHTML = '<option value="">Select Student</option>';
+      assignmentSelect.innerHTML = '<option value="">Select Assignment</option>';
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            result.data.forEach(student => {
+              const option = document.createElement('option');
+              option.value = student[0];
+              option.textContent = `${student[1]} ${student[2]}`;
+              studentSelect.appendChild(option);
+            });
+          }
+        })
+        .getAllStudents();
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            result.data.forEach(assignment => {
+              const option = document.createElement('option');
+              option.value = assignment[0];
+              option.textContent = `${assignment[1]} (${assignment[4]} pts)`;
+              assignmentSelect.appendChild(option);
+            });
+          }
+        })
+        .getAllAssignments();
+    }
+
+    function loadAttendanceFormData() {
+      const studentSelect = document.getElementById('attendance-student');
+      studentSelect.innerHTML = '<option value="">Select Student</option>';
+      
+      document.getElementById('attendance-date').value = new Date().toISOString().split('T')[0];
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            result.data.forEach(student => {
+              const option = document.createElement('option');
+              option.value = student[0];
+              option.textContent = `${student[1]} ${student[2]}`;
+              studentSelect.appendChild(option);
+            });
+          }
+        })
+        .getAllStudents();
+    }
+
+    document.getElementById('grade-assignment').addEventListener('change', function() {
+      const assignmentId = this.value;
+      if (assignmentId) {
+        const assignment = currentAssignments.find(a => a[0] === assignmentId);
+        if (assignment) {
+          document.getElementById('total-points').value = assignment[4];
+        }
+      }
+    });
+
+    document.getElementById('grade-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const gradeData = Object.fromEntries(formData.entries());
+      gradeData.late = formData.has('late');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'success');
+            clearGradeForm();
+          } else {
+            showAlert(result.message, 'error');
+          }
+        })
+        .withFailureHandler(handleError)
+        .recordGrade(gradeData);
+    });
+
+    document.getElementById('attendance-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const attendanceData = Object.fromEntries(formData.entries());
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'success');
+            clearAttendanceForm();
+          } else {
+            showAlert(result.message, 'error');
+          }
+        })
+        .withFailureHandler(handleError)
+        .recordAttendance(attendanceData);
+    });
+
+    function clearGradeForm() {
+      document.getElementById('grade-form').reset();
+      document.getElementById('total-points').value = '100';
+    }
+
+    function clearAttendanceForm() {
+      document.getElementById('attendance-form').reset();
+      document.getElementById('attendance-date').value = new Date().toISOString().split('T')[0];
+    }
+
+    function viewSelectedStudent() {
+      if (selectedStudentIndex === -1 || !currentSelectedStudentId) return;
+      
+      const student = currentStudents[selectedStudentIndex];
+      const studentName = `${student[1]} ${student[2]}`;
+      
+      document.getElementById('progress-student-name').textContent = `${studentName} - Progress Overview`;
+      document.getElementById('student-progress-modal').style.display = 'block';
+      
+      loadStudentProgress(currentSelectedStudentId);
+    }
+
+    function loadStudentProgress(studentId) {
+      document.getElementById('student-grades').innerHTML = '<div class="loading">Loading grades...</div>';
+      document.getElementById('student-attendance').innerHTML = '<h4>Attendance Summary</h4><div class="loading">Loading attendance...</div>';
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          displayStudentGrades(result);
+        })
+        .getStudentGrades(studentId);
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          displayStudentAttendance(result);
+        })
+        .getStudentAttendance(studentId);
+    }
+
+    function displayStudentGrades(result) {
+      const gradesDiv = document.getElementById('student-grades');
+      
+      if (!result.success || result.grades.length === 0) {
+        gradesDiv.innerHTML = '<p>No grades recorded yet.</p>';
+        return;
+      }
+      
+      let totalPoints = 0;
+      let earnedPoints = 0;
+      
+      let gradesHtml = '<h4>Grade Summary</h4>';
+      
+      result.grades.forEach(grade => {
+        const assignmentId = grade[2];
+        const assignment = result.assignments[assignmentId] || { name: 'Unknown Assignment', subject: 'Unknown' };
+        
+        const score = grade[3];
+        const total = grade[4];
+        const percentage = grade[5];
+        const letterGrade = grade[6];
+        
+        totalPoints += total;
+        earnedPoints += score;
+        
+        gradesHtml += `
+          <div class="grade-row">
+            <div class="grade-info">
+              <div class="grade-name">${assignment.name}</div>
+              <div class="grade-subject">${assignment.subject}</div>
+            </div>
+            <div class="grade-score">
+              <div class="grade-percentage">${percentage.toFixed(1)}%</div>
+              <div class="grade-letter">${letterGrade} (${score}/${total})</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      const overallPercentage = totalPoints > 0 ? (earnedPoints / totalPoints) * 100 : 0;
+      const overallGrade = getLetterGrade(overallPercentage);
+      
+      gradesHtml += `
+        <div class="grade-row">
+          <div class="grade-info">
+            <div class="grade-name">Overall Grade</div>
+          </div>
+          <div class="grade-score">
+            <div class="grade-percentage">${overallPercentage.toFixed(1)}%</div>
+            <div class="grade-letter">${overallGrade}</div>
+          </div>
+        </div>
+      `;
+      
+      gradesDiv.innerHTML = gradesHtml;
+    }
+
+    function displayStudentAttendance(result) {
+      const attendanceDiv = document.getElementById('student-attendance');
+      
+      if (!result.success || result.attendance.length === 0) {
+        attendanceDiv.innerHTML = '<h4>Attendance Summary</h4><p>No attendance records found.</p>';
+        return;
+      }
+      
+      const presentCount = result.attendance.filter(a => a[3] === 'Present').length;
+      const absentCount = result.attendance.filter(a => a[3] === 'Absent').length;
+      const tardyCount = result.attendance.filter(a => a[3] === 'Tardy').length;
+      const total = result.attendance.length;
+      const attendanceRate = total > 0 ? (presentCount / total) * 100 : 0;
+      
+      let attendanceHtml = '<h4>Attendance Summary</h4>';
+      attendanceHtml += `
+        <div class="attendance-row"><span>Total Days:</span><span>${total}</span></div>
+        <div class="attendance-row"><span>Present:</span><span>${presentCount}</span></div>
+        <div class="attendance-row"><span>Absent:</span><span>${absentCount}</span></div>
+        <div class="attendance-row"><span>Tardy:</span><span>${tardyCount}</span></div>
+        <div class="attendance-row"><strong>Attendance Rate:</strong><strong>${attendanceRate.toFixed(1)}%</strong></div>
+      `;
+      
+      attendanceDiv.innerHTML = attendanceHtml;
+    }
+
+    function closeProgressModal() {
+      document.getElementById('student-progress-modal').style.display = 'none';
+    }
+
+    function loadReportsData() {
+      const reportStudentSelect = document.getElementById('report-student');
+      reportStudentSelect.innerHTML = '<option value="">Select Student</option>';
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            result.data.forEach(student => {
+              const option = document.createElement('option');
+              option.value = student[0];
+              option.textContent = `${student[1]} ${student[2]}`;
+              reportStudentSelect.appendChild(option);
+            });
+          }
+        })
+        .getAllStudents();
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          const distributionDiv = document.getElementById('grade-distribution');
+          
+          if (result.success && Object.keys(result.distribution).length > 0) {
+            let html = '<h4>Grade Distribution</h4>';
+            Object.entries(result.distribution).forEach(([grade, count]) => {
+              html += `<div class="attendance-row"><span>${grade}:</span><span>${count} students</span></div>`;
+            });
+            distributionDiv.innerHTML = html;
+          } else {
+            distributionDiv.innerHTML = '<h4>Grade Distribution</h4><p>No grade data available.</p>';
+          }
+        })
+        .getGradeDistribution();
+    }
+
+    function refreshOverview() {
+      loadOverview();
+    }
+
+    function flagAtRiskStudents() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Flagging...';
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'warning');
+            loadOverview();
+          } else {
+            showAlert(result.message, 'error');
+          }
+          btn.disabled = false;
+          btn.textContent = 'Flag At-Risk';
+        })
+        .withFailureHandler(function(error) {
+          handleError(error);
+          btn.disabled = false;
+          btn.textContent = 'Flag At-Risk';
+        })
+        .flagAtRiskStudents();
+    }
+
+    function generateAllReports() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      
+      google.script.run
+        .withSuccessHandler(function() {
+          showAlert('All progress reports generated successfully!', 'success');
+          btn.disabled = false;
+          btn.textContent = 'Generate All Reports';
+        })
+        .withFailureHandler(function(error) {
+          handleError(error);
+          btn.disabled = false;
+          btn.textContent = 'Generate All Reports';
+        })
+        .generateAllProgressReports();
+    }
+
+    function generateIndividualReport() {
+      const studentId = document.getElementById('report-student').value;
+      
+      if (!studentId) {
+        showAlert('Please select a student first.', 'error');
+        return;
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'success');
+          } else {
+            showAlert(result.message, 'error');
+          }
+        })
+        .withFailureHandler(handleError)
+        .generateStudentProgressReport(studentId);
+    }
+
+    function generateIndividualProgressReport() {
+      if (!currentSelectedStudentId) return;
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert(result.message, 'success');
+          } else {
+            showAlert(result.message, 'error');
+          }
+        })
+        .withFailureHandler(handleError)
+        .generateStudentProgressReport(currentSelectedStudentId);
+    }
+
+    function exportData() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Exporting...';
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showAlert('Data exported successfully!', 'success');
+          } else {
+            showAlert(result.message, 'error');
+          }
+          btn.disabled = false;
+          btn.textContent = 'Export Data';
+        })
+        .withFailureHandler(function(error) {
+          handleError(error);
+          btn.disabled = false;
+          btn.textContent = 'Export Data';
+        })
+        .exportProgressData();
+    }
+
+    function getLetterGrade(percentage) {
+      if (percentage >= 97) return 'A+';
+      if (percentage >= 93) return 'A';
+      if (percentage >= 90) return 'A-';
+      if (percentage >= 87) return 'B+';
+      if (percentage >= 83) return 'B';
+      if (percentage >= 80) return 'B-';
+      if (percentage >= 77) return 'C+';
+      if (percentage >= 73) return 'C';
+      if (percentage >= 70) return 'C-';
+      if (percentage >= 67) return 'D+';
+      if (percentage >= 63) return 'D';
+      if (percentage >= 60) return 'D-';
+      return 'F';
+    }
+
+    function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.textContent = message;
+      
+      const container = document.querySelector('.container');
+      container.insertBefore(alertDiv, container.firstChild.nextSibling);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.parentNode.removeChild(alertDiv);
+        }
+      }, 5000);
+    }
+
+    function handleError(error) {
+      console.error('Error:', error);
+      showAlert('An error occurred: ' + error.toString(), 'error');
+    }
+
+    document.getElementById('student-search').addEventListener('input', function() {
+      const searchTerm = this.value.toLowerCase();
+      
+      if (!searchTerm) {
+        renderStudentList();
+        return;
+      }
+      
+      const filteredStudents = currentStudents.filter(student => {
+        return student.some(cell => 
+          cell.toString().toLowerCase().includes(searchTerm)
+        );
+      });
+      
+      const listContainer = document.getElementById('student-list');
+      
+      if (filteredStudents.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <div class="empty-state-text">No students found</div>
+            <div class="empty-state-subtext">Try a different search term</div>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredStudents.map((student, index) => {
+        const originalIndex = currentStudents.indexOf(student);
+        const studentId = student[0];
+        const firstName = student[1] || '';
+        const lastName = student[2] || '';
+        const gradeLevel = student[4] || '';
+        const classSection = student[5] || '';
+        const status = student[13] || 'Active';
+        
+        return `
+          <div class="list-item" onclick="selectStudent(${originalIndex})">
+            <div class="list-item-title">${firstName} ${lastName}</div>
+            <div class="list-item-details">
+              ID: ${studentId} • ${gradeLevel}${classSection ? ' • ' + classSection : ''} • ${status}
+            </div>
+          </div>
+        `;
+      }).join('');
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadOverview();
+    });
+  </script>
+</body>
+</html>
