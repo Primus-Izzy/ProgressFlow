@@ -1,0 +1,470 @@
+{
+  "name": "ProgressFlow",
+  "tagline": "Track student grades, attendance and progress in Google Sheets",
+  "shortDescription": "Record marks and attendance, see weighted overall grades under your own categories and grade scale, flag at-risk students and generate progress reports.",
+  "description": "ProgressFlow turns a Google Sheets spreadsheet into a student progress tracker for teachers. One click creates sheets for students, assignments, marks and attendance.\n\nRecord a mark from the sidebar and ProgressFlow calculates the percentage and the grade label. Marks are worked out the way your school grades: you set the weighted categories (for example Homework 20%, Quizzes 30%, Exams 50%) and your own grade scale, with any labels, and every overall grade, report and at-risk list uses them. Correcting a mark or an attendance record replaces the earlier one instead of counting it twice, and categories with no marks yet are left out of the weighting and said so.\n\nThe Overview shows the class average, attendance rate, how many students are at risk and how many students have each grade. One click lists the students below your at-risk threshold, and progress reports for one student or the whole class are written to a sheet.\n\nExporting is a guarded step: you choose the columns, student contact details, special needs and notes are left out unless you tick them, and the CSV is saved as a private file in a folder ProgressFlow creates in your Drive. ProgressFlow only works with the spreadsheet you open it in and calls no external service.",
+  "category": "Teacher & admin tools",
+  "features": [
+    "One-click setup of Students, Assignments, Grades and Attendance sheets; setup never overwrites existing data",
+    "Weighted grade categories you define, with categories that have no marks yet left out of the average",
+    "Your own grade scale: any labels, optional grade points, checked to cover 0-100% with no overlaps",
+    "Record or correct a mark: one mark per student and assignment, never counted twice",
+    "Attendance with Present, Absent, Tardy and Excused; one record per student and day",
+    "Overview with class average, attendance rate, at-risk count and grade distribution",
+    "At-risk list of students below your threshold, on its own sheet",
+    "Progress reports for one student or the whole class, with the weighted breakdown and attendance",
+    "Recalculate Letter Grades after you change the scale",
+    "Guarded CSV export: choose the columns, private ones off by default, confirmation, private file in a ProgressFlow Exports folder"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > ProgressFlow > Initialize Student Tracker.",
+    "Choose Extensions > ProgressFlow > Settings to set your grade categories and weights, your grade scale, the at-risk threshold, class name and school year.",
+    "Open the sidebar and add students on the Students tab and assignments on the Assignments tab, choosing a grade category for each.",
+    "Record marks on the Grades tab and attendance on the Attendance tab; recording again for the same assignment or day corrects it.",
+    "Use the Overview for class figures and Flag At-Risk for the at-risk sheet; open a student and choose View Progress for their weighted grade.",
+    "On the Reports tab, generate progress reports, review the weighted summary, or export chosen columns as a private CSV."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/drive.file",
+      "why": "Creates the ProgressFlow Exports folder and the CSV files you export in it. It only reaches files ProgressFlow created, not the rest of your Drive."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the ProgressFlow menu, the sidebar, the Settings dialog and result messages inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Creates and updates the Students, Assignments, Grades, Attendance, Progress Reports and At-Risk Students sheets in the spreadsheet where the add-on is used, and reads them for the sidebar. It cannot access any other file."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Reads your own email address to fill the Recorded By column of an attendance record. It is not sent anywhere and is not used for anything else."
+    }
+  ],
+  "dataUse": [
+    "ProgressFlow reads and writes only the spreadsheet in which you use it.",
+    "Student details you enter, including any private details such as parent email, phone, address, emergency contact, special needs and notes, are stored in that spreadsheet in your Google account and are visible to everyone the spreadsheet is shared with. Share it only with people who should see student records.",
+    "The sidebar list of students does not receive the private columns; they stay in the sheet.",
+    "Settings (at-risk threshold, class name, school year), the grade categories and grade scale, and the last assigned ID numbers are stored in the spreadsheet's document properties.",
+    "The email address of the person recording attendance is written to the Recorded By column of that record.",
+    "The CSV export copies the columns you choose into a file in a ProgressFlow Exports folder in your Google Drive, set to private; private columns are left out unless you tick them and confirm.",
+    "ProgressFlow does not send email, does not call any external service and does not collect analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "student progress",
+    "gradebook",
+    "grade tracker",
+    "weighted grades",
+    "attendance tracker",
+    "teacher tools",
+    "progress reports",
+    "at-risk students",
+    "grade scale",
+    "Google Sheets add-on"
+  ],
+  "screenshot": {
+    "open": "openSidebar",
+    "sheet": "Grades",
+    "setup": [
+      {
+        "fn": "saveGradeCategories",
+        "args": [
+          [
+            {
+              "name": "Homework",
+              "weight": 20
+            },
+            {
+              "name": "Quizzes",
+              "weight": 30
+            },
+            {
+              "name": "Exams",
+              "weight": 50
+            }
+          ]
+        ]
+      },
+      {
+        "fn": "saveGradeScale",
+        "args": [
+          [
+            {
+              "label": "A",
+              "min": 90,
+              "points": 4
+            },
+            {
+              "label": "B",
+              "min": 80,
+              "points": 3
+            },
+            {
+              "label": "C",
+              "min": 70,
+              "points": 2
+            },
+            {
+              "label": "D",
+              "min": 60,
+              "points": 1
+            },
+            {
+              "label": "F",
+              "min": 0,
+              "points": 0
+            }
+          ]
+        ]
+      },
+      {
+        "fn": "saveSettings",
+        "args": [
+          {
+            "className": "Year 5 Maths (Example)",
+            "schoolYear": "2026/27",
+            "atRiskThreshold": 70
+          }
+        ]
+      },
+      {
+        "fn": "addStudent",
+        "args": [
+          {
+            "firstName": "Maria",
+            "lastName": "Garcia (Example)",
+            "gradeLevel": "5",
+            "classSection": "5A",
+            "enrollmentDate": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "fn": "addStudent",
+        "args": [
+          {
+            "firstName": "James",
+            "lastName": "Chen (Example)",
+            "gradeLevel": "5",
+            "classSection": "5A",
+            "enrollmentDate": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "fn": "addStudent",
+        "args": [
+          {
+            "firstName": "Priya",
+            "lastName": "Nair (Example)",
+            "gradeLevel": "5",
+            "classSection": "5B",
+            "enrollmentDate": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "fn": "addStudent",
+        "args": [
+          {
+            "firstName": "Tom",
+            "lastName": "Okafor (Example)",
+            "gradeLevel": "5",
+            "classSection": "5B",
+            "enrollmentDate": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "fn": "addAssignment",
+        "args": [
+          {
+            "assignmentName": "Homework 1 (Example)",
+            "subject": "Math",
+            "category": "Homework",
+            "totalPoints": 100,
+            "dueDate": "2026-10-02"
+          }
+        ]
+      },
+      {
+        "fn": "addAssignment",
+        "args": [
+          {
+            "assignmentName": "Quiz 1 (Example)",
+            "subject": "Math",
+            "category": "Quizzes",
+            "totalPoints": 100,
+            "dueDate": "2026-10-16"
+          }
+        ]
+      },
+      {
+        "fn": "addAssignment",
+        "args": [
+          {
+            "assignmentName": "Midterm exam (Example)",
+            "subject": "Math",
+            "category": "Exams",
+            "totalPoints": 100,
+            "dueDate": "2026-11-06"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000001",
+            "assignmentId": "ASG000000001",
+            "score": 92,
+            "submissionDate": "2026-10-04"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000001",
+            "assignmentId": "ASG000000002",
+            "score": 88,
+            "submissionDate": "2026-10-08"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000001",
+            "assignmentId": "ASG000000003",
+            "score": 95,
+            "submissionDate": "2026-10-12"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000002",
+            "assignmentId": "ASG000000001",
+            "score": 75,
+            "submissionDate": "2026-10-04"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000002",
+            "assignmentId": "ASG000000002",
+            "score": 64,
+            "submissionDate": "2026-10-08"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000002",
+            "assignmentId": "ASG000000003",
+            "score": 58,
+            "submissionDate": "2026-10-12"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000003",
+            "assignmentId": "ASG000000001",
+            "score": 85,
+            "submissionDate": "2026-10-04"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000003",
+            "assignmentId": "ASG000000002",
+            "score": 90,
+            "submissionDate": "2026-10-08"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000003",
+            "assignmentId": "ASG000000003",
+            "score": 82,
+            "submissionDate": "2026-10-12"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000004",
+            "assignmentId": "ASG000000001",
+            "score": 55,
+            "submissionDate": "2026-10-04"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000004",
+            "assignmentId": "ASG000000002",
+            "score": 62,
+            "submissionDate": "2026-10-08"
+          }
+        ]
+      },
+      {
+        "fn": "recordGrade",
+        "args": [
+          {
+            "studentId": "STU000000004",
+            "assignmentId": "ASG000000003",
+            "score": 48,
+            "submissionDate": "2026-10-12"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000001",
+            "date": "2026-11-02",
+            "status": "Present"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000001",
+            "date": "2026-11-03",
+            "status": "Present"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000001",
+            "date": "2026-11-04",
+            "status": "Present"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000002",
+            "date": "2026-11-02",
+            "status": "Present"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000002",
+            "date": "2026-11-03",
+            "status": "Tardy"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000002",
+            "date": "2026-11-04",
+            "status": "Absent"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000003",
+            "date": "2026-11-02",
+            "status": "Present"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000003",
+            "date": "2026-11-03",
+            "status": "Present"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000003",
+            "date": "2026-11-04",
+            "status": "Excused"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000004",
+            "date": "2026-11-02",
+            "status": "Absent"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000004",
+            "date": "2026-11-03",
+            "status": "Absent"
+          }
+        ]
+      },
+      {
+        "fn": "recordAttendance",
+        "args": [
+          {
+            "studentId": "STU000000004",
+            "date": "2026-11-04",
+            "status": "Present"
+          }
+        ]
+      }
+    ]
+  }
+}

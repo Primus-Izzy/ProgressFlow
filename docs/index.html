@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProgressFlow: Track student grades, attendance and progress in Google Sheets</title>
+<meta name="description" content="Record marks and attendance, see weighted overall grades under your own categories and grade scale, flag at-risk students and generate progress reports.">
+<link rel="icon" href="assets/icon-128.png">
+<style>:root{--accent:hsl(48 65% 34%);--bg:#ffffff;--fg:#1d2330;--muted:#5b6475;--card:#f5f7fa;--line:#e3e7ee;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--fg:#e8ebf1;--muted:#a3abba;--card:#1a1f28;--line:#2a313d;--code:#232a35}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:color-mix(in srgb,var(--accent) 55%,#fff)}}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+header.top a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:600}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}header.top nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.hero p.lead{font-size:19px;color:var(--muted);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn[aria-disabled=true]{opacity:.7;cursor:default}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.shot img{display:block;width:100%;height:auto}
+section{padding:28px 0;border-top:1px solid var(--line)}section h2{font-size:24px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.85em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 0 40px}
+.legal h1{font-size:34px;margin:36px 0 6px}.legal h2{font-size:21px;margin-top:30px}.legal p.meta{color:var(--muted)}
+.cat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:8px 0 40px}
+.cat a.item{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat a.item:hover{border-color:var(--accent)}.cat .item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--code);color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="home" href="./"><img src="assets/icon-128.png" width="32" height="32" alt="">ProgressFlow</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Primus-Izzy/ProgressFlow">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <div>
+    <img src="assets/icon-128.png" width="72" height="72" alt="">
+    <h1>ProgressFlow</h1>
+    <p class="lead">Track student grades, attendance and progress in Google Sheets</p>
+    <div class="btns"><span class="btn primary" aria-disabled="true">Google Workspace Marketplace: coming soon</span><a class="btn" href="https://github.com/Primus-Izzy/ProgressFlow">View source on GitHub</a></div>
+  </div>
+  <div class="shot"><img src="assets/screenshot-1.png" width="1280" height="800" alt="ProgressFlow sidebar in a spreadsheet"></div>
+</div>
+<section><p>ProgressFlow turns a Google Sheets spreadsheet into a student progress tracker for teachers. One click creates sheets for students, assignments, marks and attendance.</p><p>Record a mark from the sidebar and ProgressFlow calculates the percentage and the grade label. Marks are worked out the way your school grades: you set the weighted categories (for example Homework 20%, Quizzes 30%, Exams 50%) and your own grade scale, with any labels, and every overall grade, report and at-risk list uses them. Correcting a mark or an attendance record replaces the earlier one instead of counting it twice, and categories with no marks yet are left out of the weighting and said so.</p><p>The Overview shows the class average, attendance rate, how many students are at risk and how many students have each grade. One click lists the students below your at-risk threshold, and progress reports for one student or the whole class are written to a sheet.</p><p>Exporting is a guarded step: you choose the columns, student contact details, special needs and notes are left out unless you tick them, and the CSV is saved as a private file in a folder ProgressFlow creates in your Drive. ProgressFlow only works with the spreadsheet you open it in and calls no external service.</p></section>
+<section id="features"><h2>Features</h2><div class="grid"><div class="card">One-click setup of Students, Assignments, Grades and Attendance sheets; setup never overwrites existing data</div><div class="card">Weighted grade categories you define, with categories that have no marks yet left out of the average</div><div class="card">Your own grade scale: any labels, optional grade points, checked to cover 0-100% with no overlaps</div><div class="card">Record or correct a mark: one mark per student and assignment, never counted twice</div><div class="card">Attendance with Present, Absent, Tardy and Excused; one record per student and day</div><div class="card">Overview with class average, attendance rate, at-risk count and grade distribution</div><div class="card">At-risk list of students below your threshold, on its own sheet</div><div class="card">Progress reports for one student or the whole class, with the weighted breakdown and attendance</div><div class="card">Recalculate Letter Grades after you change the scale</div><div class="card">Guarded CSV export: choose the columns, private ones off by default, confirmation, private file in a ProgressFlow Exports folder</div></div></section>
+<section id="how"><h2>How to use</h2><ol class="steps"><li>Open a spreadsheet and choose Extensions &gt; ProgressFlow &gt; Initialize Student Tracker.</li><li>Choose Extensions &gt; ProgressFlow &gt; Settings to set your grade categories and weights, your grade scale, the at-risk threshold, class name and school year.</li><li>Open the sidebar and add students on the Students tab and assignments on the Assignments tab, choosing a grade category for each.</li><li>Record marks on the Grades tab and attendance on the Attendance tab; recording again for the same assignment or day corrects it.</li><li>Use the Overview for class figures and Flag At-Risk for the at-risk sheet; open a student and choose View Progress for their weighted grade.</li><li>On the Reports tab, generate progress reports, review the weighted summary, or export chosen columns as a private CSV.</li></ol></section>
+<section id="install"><h2>Install</h2>
+<p>ProgressFlow is being reviewed for the Google Workspace Marketplace. Until then you can install it from source: the <a href="https://github.com/Primus-Izzy/ProgressFlow#install">README</a> explains how, with or without developer tools.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<table><thead><tr><th>Google shows</th><th>Why ProgressFlow needs it</th></tr></thead><tbody>
+<tr><td>See, edit, create, and delete only the specific Google Drive files the add-on uses<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>drive.<wbr>file</code></td><td>Creates the ProgressFlow Exports folder and the CSV files you export in it. It only reaches files ProgressFlow created, not the rest of your Drive.</td></tr>
+<tr><td>Display and run third-party web content in prompts and sidebars inside Google applications<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>container.<wbr>ui</code></td><td>Shows the ProgressFlow menu, the sidebar, the Settings dialog and result messages inside Google Sheets.</td></tr>
+<tr><td>View and manage the spreadsheet you use the add-on in<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>spreadsheets.<wbr>currentonly</code></td><td>Creates and updates the Students, Assignments, Grades, Attendance, Progress Reports and At-Risk Students sheets in the spreadsheet where the add-on is used, and reads them for the sidebar. It cannot access any other file.</td></tr>
+<tr><td>See your primary Google Account email address<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>userinfo.<wbr>email</code></td><td>Reads your own email address to fill the Recorded By column of an attendance record. It is not sent anywhere and is not used for anything else.</td></tr>
+</tbody></table>
+<p>Read the <a href="privacy.html">privacy policy</a> for what happens to your data.</p></section>
+<section id="support"><h2>Support</h2><p>Questions, bugs and feature requests: <a href="https://github.com/Primus-Izzy/ProgressFlow/issues">open an issue on GitHub</a>. Contributions are welcome.</p></section>
+</main>
+<footer><div class="wrap">
+ProgressFlow is open source under the MIT License. Not affiliated with or endorsed by Google. Google Sheets and Google Workspace are trademarks of Google LLC.
+<br><a href="https://primus-izzy.github.io/">All add-ons</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="https://github.com/Primus-Izzy/ProgressFlow/issues">Support</a>
+</div></footer>
+</body>
+</html>

@@ -231,23 +231,21 @@
         <div class="form-group">
           <label for="atRiskThreshold">At-Risk Threshold (%)</label>
           <input type="number" id="atRiskThreshold" min="1" max="100" step="1" required>
-          <div class="hint">Students whose overall average falls below this percentage are flagged as at-risk.</div>
+          <div class="hint">Students whose overall (weighted) grade falls below this percentage are flagged as at-risk.</div>
         </div>
 
         <div class="form-group">
           <label for="className">Class Name</label>
           <input type="text" id="className" maxlength="100">
+          <div class="hint">Shown at the top of every progress report.</div>
         </div>
 
         <div class="form-group">
           <label for="schoolYear">School Year</label>
           <input type="text" id="schoolYear" maxlength="20">
+          <div class="hint">Shown at the top of every progress report.</div>
         </div>
 
-        <div class="form-group">
-          <label for="notificationEmail">Notification Email</label>
-          <input type="email" id="notificationEmail" maxlength="254">
-        </div>
       </div>
 
       <div class="btn-group">
@@ -290,9 +288,6 @@
   </div>
 
   <script>
-    // Full settings object as returned by the server; fields not exposed in this
-    // dialog (autoGenerateReports, attendanceTracking) are carried through
-    // unchanged so saving never resets them.
     let currentSettings = null;
 
     // Working copies of the two grading rules while the teacher edits them.
@@ -310,10 +305,14 @@
       const alertDiv = document.createElement('div');
       alertDiv.className = 'alert alert-' + type;
       alertDiv.textContent = message;
+      area.innerHTML = '';
       area.appendChild(alertDiv);
-      setTimeout(function() {
-        if (alertDiv.parentNode) alertDiv.parentNode.removeChild(alertDiv);
-      }, 5000);
+      // Success messages fade; errors stay until the next message.
+      if (type === 'success') {
+        setTimeout(function() {
+          if (alertDiv.parentNode) alertDiv.parentNode.removeChild(alertDiv);
+        }, 5000);
+      }
     }
 
     function loadSettings() {
@@ -323,7 +322,6 @@
           document.getElementById('atRiskThreshold').value = settings.atRiskThreshold != null ? settings.atRiskThreshold : 70;
           document.getElementById('className').value = settings.className || '';
           document.getElementById('schoolYear').value = settings.schoolYear || '';
-          document.getElementById('notificationEmail').value = settings.notificationEmail || '';
           document.getElementById('loading-state').style.display = 'none';
           document.getElementById('settings-form').style.display = 'block';
         })
@@ -346,10 +344,7 @@
       const updated = {
         atRiskThreshold: threshold,
         className: document.getElementById('className').value.trim(),
-        schoolYear: document.getElementById('schoolYear').value.trim(),
-        notificationEmail: document.getElementById('notificationEmail').value.trim(),
-        autoGenerateReports: currentSettings ? currentSettings.autoGenerateReports : false,
-        attendanceTracking: currentSettings ? currentSettings.attendanceTracking : true
+        schoolYear: document.getElementById('schoolYear').value.trim()
       };
 
       const btn = document.getElementById('save-btn');
@@ -361,7 +356,7 @@
           btn.disabled = false;
           btn.textContent = 'Save Settings';
           if (result && result.success) {
-            currentSettings = updated;
+            currentSettings = result.settings;
             showAlert(result.message, 'success');
           } else {
             showAlert(result && result.message ? result.message : 'Failed to save settings.', 'error');
